@@ -1,8 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildSampleSnapshot } from "./sample-data";
-import { buildUserPrompt, parseHealthSummary, summariseWithRules } from "./summary";
-import type { Snapshot } from "./types";
+import {
+  buildUserPrompt,
+  containsTradingAdvice,
+  parseHealthSummary,
+  summariseWithRules,
+} from "./summary";
+import type { HealthSummary, Snapshot } from "./types";
 
 const NOW = new Date("2026-11-28T15:00:00Z");
 
@@ -75,4 +80,44 @@ test("prompt wraps the snapshot as data and includes the operator question", () 
   const prompt = buildUserPrompt(buildSampleSnapshot(NOW), "  Is anything unprotected?  ");
   assert.match(prompt, /^Operator question: Is anything unprotected\?/);
   assert.match(prompt, /<snapshot>[\s\S]*<\/snapshot>$/);
+});
+
+function summaryWith(text: string): HealthSummary {
+  return {
+    overallStatus: "degraded",
+    headline: "One issue needs attention.",
+    issues: [{ severity: "medium", agentId: "C", title: "Issue", recommendation: text }],
+    nextActions: [],
+  };
+}
+
+test("advice guard blocks trading and parameter advice", () => {
+  const blocked = [
+    "Sell 2 contracts of the short put to reduce risk.",
+    "Buy more SPY while it is cheap.",
+    "Tighten the stop-loss to 5%.",
+    "Increase position size on Agent B.",
+    "Close the position before the open.",
+    "Roll the spread to next month.",
+    "Take profit on MSFT today.",
+  ];
+  for (const text of blocked) {
+    assert.equal(containsTradingAdvice(summaryWith(text)), true, `should block: ${text}`);
+  }
+});
+
+test("advice guard allows operational checks", () => {
+  const allowed = [
+    "Check the agent's latest log and confirm the position is protected.",
+    "Confirm the protective order is active at the broker.",
+    "Restart the scheduled job for Agent S and watch the next heartbeat.",
+    "Check the backup market-data provider is still responding.",
+  ];
+  for (const text of allowed) {
+    assert.equal(containsTradingAdvice(summaryWith(text)), false, `should allow: ${text}`);
+  }
+});
+
+test("the rules engine's own output never trips the advice guard", () => {
+  assert.equal(containsTradingAdvice(summariseWithRules(buildSampleSnapshot(NOW), NOW)), false);
 });

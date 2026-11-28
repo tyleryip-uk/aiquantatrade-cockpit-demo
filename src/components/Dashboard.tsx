@@ -25,7 +25,7 @@ export function Dashboard({
             Q
           </span>
           <div>
-            <h1>Agent Q Cockpit</h1>
+            <h1>Agent Q Cockpit (Demo)</h1>
             <p className="muted small">AIQuantaTrade@Tradeporter · read-only monitoring</p>
           </div>
         </div>
@@ -39,7 +39,9 @@ export function Dashboard({
 
       {isDemo ? (
         <p className="demo-banner">
-          You are viewing sample data. The real cockpit runs privately behind Cloudflare Access.
+          Demo on sample data: a React and TypeScript version of my trading system&apos;s monitoring
+          cockpit. The real one is a private Python service on my home server and is not connected
+          to this site.
         </p>
       ) : null}
 

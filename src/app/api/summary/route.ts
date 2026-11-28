@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSnapshot } from "@/lib/data";
-import { summariseWithClaude, summariseWithRules } from "@/lib/summary";
+import { AdviceBlockedError, summariseWithClaude, summariseWithRules } from "@/lib/summary";
 import type { SummaryResponse } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +9,8 @@ const MAX_QUESTION_LENGTH = 300;
 const RATE_LIMIT_PER_MINUTE = 5;
 
 // Best-effort, per-instance rate limit so a public deployment with a real API
-// key cannot be used to run up a large bill. For stronger protection, put the
-// live version behind Cloudflare Access (as the private deployment is).
+// key cannot be used to run up a large bill. Use a dedicated API key with its
+// own spending limit for any public deployment.
 const recentRequests = new Map<string, number[]>();
 
 function isRateLimited(ip: string, now: number): boolean {
@@ -64,12 +64,15 @@ export async function POST(request: Request) {
     };
     return NextResponse.json(response);
   } catch (err) {
-    console.error("[agent-q] Claude summary failed, falling back to rules:", err);
+    const blocked = err instanceof AdviceBlockedError;
+    console.error("[agent-q] Claude summary not used, falling back to rules:", err);
     const response: SummaryResponse = {
       source: "rules-fallback",
       generatedAt: new Date().toISOString(),
       summary: summariseWithRules(snapshot),
-      note: "Claude was unavailable, so this summary comes from the rules engine.",
+      note: blocked
+        ? "Claude's answer included trading or parameter advice, which this cockpit never shows, so the rules engine was used instead."
+        : "Claude was unavailable, so this summary comes from the rules engine.",
     };
     return NextResponse.json(response);
   }

@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agent Q Cockpit",
+  title: "Agent Q Cockpit (Demo)",
   description:
-    "Read-only monitoring cockpit for an automated trading system, with a Claude-powered health summary.",
+    "Demo of a read-only monitoring cockpit for an automated trading system, on sample data, with a Claude-powered health summary.",
 };
 
 export const viewport: Viewport = {
