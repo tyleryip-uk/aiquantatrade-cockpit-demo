@@ -1,0 +1,66 @@
+import { AgentGrid } from "./AgentGrid";
+import { AskAgentQ } from "./AskAgentQ";
+import { EventTimeline } from "./EventTimeline";
+import { PositionsTable } from "./PositionsTable";
+import { StatTiles } from "./StatTiles";
+import { formatTime } from "@/lib/format";
+import type { Snapshot, SummaryResponse } from "@/lib/types";
+
+/** The whole cockpit page, kept framework-agnostic so it can be previewed and tested outside Next.js. */
+export function Dashboard({
+  snapshot,
+  now,
+  initialSummary,
+}: {
+  snapshot: Snapshot;
+  now: Date;
+  initialSummary?: SummaryResponse;
+}) {
+  const isDemo = snapshot.source === "demo";
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo" aria-hidden="true">
+            Q
+          </span>
+          <div>
+            <h1>Agent Q Cockpit</h1>
+            <p className="muted small">AIQuantaTrade@Tradeporter · read-only monitoring</p>
+          </div>
+        </div>
+        <div className="topbar-meta">
+          <span className={`badge ${isDemo ? "mode-demo" : "mode-live"}`}>
+            {isDemo ? "Demo data" : "Live"} · {snapshot.account.mode}
+          </span>
+          <span className="muted small">Updated {formatTime(snapshot.generatedAt)}</span>
+        </div>
+      </header>
+
+      {isDemo ? (
+        <p className="demo-banner">
+          You are viewing sample data. The real cockpit runs privately behind Cloudflare Access.
+        </p>
+      ) : null}
+
+      <main className="content">
+        <StatTiles snapshot={snapshot} />
+        <div className="columns">
+          <div className="col-main">
+            <AgentGrid agents={snapshot.agents} now={now} />
+            <PositionsTable positions={snapshot.positions} currency={snapshot.account.currency} />
+          </div>
+          <div className="col-side">
+            <AskAgentQ initialResponse={initialSummary} />
+            <EventTimeline events={snapshot.events} />
+          </div>
+        </div>
+      </main>
+
+      <footer className="footer muted small">
+        Built with Next.js, React and TypeScript, developed with Claude Code. No orders can be
+        placed from this interface.
+      </footer>
+    </div>
+  );
+}
