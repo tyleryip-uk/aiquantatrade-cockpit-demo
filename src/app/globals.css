@@ -365,6 +365,48 @@ th.num {
 
 /* ---- Timeline ---------------------------------------------------------- */
 
+.event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+.filter-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+.filter-button:hover {
+  color: var(--text);
+}
+.filter-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Pressed state is not colour-only: filled background, heavier border, bold text. */
+.filter-button[aria-pressed="true"] {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  padding: 2px 9px;
+  font-weight: 700;
+}
+.filter-count {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 0 6px;
+}
+
 .timeline {
   list-style: none;
   margin: 0;
