@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Agent Q Cockpit (Demo)",
+  title: "AIQuantaTrade Cockpit Demo",
   description:
     "Demo of a read-only monitoring cockpit for an automated trading system, on sample data, with a Claude-powered health summary.",
 };

@@ -1,4 +1,4 @@
-// Shared domain types for the Agent Q cockpit.
+// Shared domain types for the AIQuantaTrade Cockpit Demo.
 // Everything the UI shows comes from a single read-only Snapshot.
 
 export type AgentStatus = "running" | "standby" | "shadow" | "paused" | "error";

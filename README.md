@@ -1,11 +1,11 @@
-# Agent Q Cockpit (Demo)
+# AIQuantaTrade Cockpit Demo
 
 A public **React and TypeScript demo** of the monitoring cockpit for my automated trading system
 (AIQuantaTrade@Tradeporter). It shows the health of each agent, open positions and recent
 events, and includes **Ask Agent Q**: a panel that uses the Claude API to return a structured
 health summary with prioritised issues and next actions.
 
-![Agent Q Cockpit screenshot](docs/screenshot.png)
+![AIQuantaTrade Cockpit Demo screenshot](docs/screenshot.png)
 
 > This demo runs on sample data and is not connected to the real system. The real Agent Q is a
 > private Python service on my home server (Telegram plus a private web page). Nothing in this

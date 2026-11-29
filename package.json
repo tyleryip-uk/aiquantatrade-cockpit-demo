@@ -1,5 +1,5 @@
 {
-  "name": "agent-q-cockpit-demo",
+  "name": "aiquantatrade-cockpit-demo",
   "version": "1.0.0",
   "private": true,
   "description": "Demo (sample data) of a read-only monitoring cockpit for an automated trading system, with a Claude-powered health summary.",

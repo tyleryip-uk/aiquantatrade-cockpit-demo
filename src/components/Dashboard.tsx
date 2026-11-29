@@ -22,11 +22,11 @@ export function Dashboard({
       <header className="topbar">
         <div className="brand">
           <span className="logo" aria-hidden="true">
-            Q
+            AQ
           </span>
           <div>
-            <h1>Agent Q Cockpit (Demo)</h1>
-            <p className="muted small">AIQuantaTrade@Tradeporter · read-only monitoring</p>
+            <h1>AIQuantaTrade Cockpit Demo</h1>
+            <p className="muted small">Read-only monitoring · sample data</p>
           </div>
         </div>
         <div className="topbar-meta">
