@@ -28,3 +28,12 @@ export function formatTime(iso: string): string {
     timeZone: "Europe/London",
   }).format(new Date(iso));
 }
+
+export function formatTimeWithSeconds(iso: string): string {
+  return new Intl.DateTimeFormat("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "Europe/London",
+  }).format(new Date(iso));
+}

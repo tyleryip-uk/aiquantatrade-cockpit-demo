@@ -1,9 +1,9 @@
 import { AgentGrid } from "./AgentGrid";
 import { AskAgentQ } from "./AskAgentQ";
+import { AutoRefresh } from "./AutoRefresh";
 import { EventTimeline } from "./EventTimeline";
 import { PositionsTable } from "./PositionsTable";
 import { StatTiles } from "./StatTiles";
-import { formatTime } from "@/lib/format";
 import type { Snapshot, SummaryResponse } from "@/lib/types";
 
 /** The whole cockpit page, kept framework-agnostic so it can be previewed and tested outside Next.js. */
@@ -33,7 +33,7 @@ export function Dashboard({
           <span className={`badge ${isDemo ? "mode-demo" : "mode-live"}`}>
             {isDemo ? "Demo data" : "Live"} · {snapshot.account.mode}
           </span>
-          <span className="muted small">Updated {formatTime(snapshot.generatedAt)}</span>
+          <AutoRefresh generatedAt={snapshot.generatedAt} />
         </div>
       </header>
 
