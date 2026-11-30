@@ -77,8 +77,23 @@ Design decisions:
 
 I built this AI-first with Claude Code. [`CLAUDE.md`](./CLAUDE.md) holds the project context and
 rules I gave it (security, validation, position ownership, testing). I reviewed and tested every
-change before committing, and the unit tests cover the rules engine, output validation, the
-advice guard and P&L calculations.
+change before committing. What that looked like in practice:
+
+- **Event filter**: severity filter buttons for Recent events, with the filtering logic in pure,
+  unit-tested helpers and accessible toggle buttons (`aria-pressed`, text labels and counts).
+- **Auto-refresh**: an opt-in 60-second refresh of the server snapshot that pauses while the tab
+  is hidden, keeps client state and never calls Claude. The timer logic is unit-tested.
+- **Live Claude testing**: running Ask Agent Q against the real API showed that current models
+  reject forced tool use with a 400, so the call now uses `tool_choice: auto` with a strict tool
+  and falls back to the rules engine if the tool is not called. It also showed the advice guard
+  blocking harmless descriptions such as "Agent B has an open position", so blocked answers now
+  log the sentence that matched, and those cases became tests.
+- **Code review**: a review of the whole codebase found that my first fix for those false
+  positives let real advice through ("Agent C should close the position"). I had the guard
+  rewritten and added regression tests. The same review led to escaping prompt input,
+  stricter output validation, a hardened rate limit, request size limits, security headers and
+  accessibility fixes. I accepted one finding rather than fixing it: the PostCSS advisory
+  explained under Design decisions.
 
 ## Tech
 
