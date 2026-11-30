@@ -26,7 +26,9 @@ export function Dashboard({
           </span>
           <div>
             <h1>AIQuantaTrade Cockpit Demo</h1>
-            <p className="muted small">Read-only monitoring · sample data</p>
+            <p className="muted small">
+              Read-only monitoring · {isDemo ? "sample data" : "live data"}
+            </p>
           </div>
         </div>
         <div className="topbar-meta">

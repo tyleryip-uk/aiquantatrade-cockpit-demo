@@ -27,9 +27,12 @@ what needs attention first, and to share it publicly without exposing the real s
 - **Positions**: market value and unrealised P&L per position, including the 100x contract
   multiplier for options. Each position is owned by exactly one agent.
 - **Event timeline**: recent info, warning and error events from all agents.
-- **Ask Agent Q**: a structured health summary from Claude, using **forced tool use** so the model
-  must return JSON that matches a schema (`overallStatus`, `headline`, `issues[]`,
-  `nextActions[]`). The output is validated at runtime before it reaches the UI.
+- **Ask Agent Q**: a structured health summary from Claude through a **strict tool**
+  (`report_health`, `strict: true`), so the tool input always matches the schema
+  (`overallStatus`, `headline`, `issues[]`, `nextActions[]`). Current Claude models do not
+  allow forcing a tool call, so the prompt asks for it and the API falls back to the rules
+  engine if Claude answers without it. The output is validated at runtime, including length
+  limits and known agent ids, before it reaches the UI.
 - **Operational checks only**: Agent Q is read-only and descriptive. The system prompt forbids
   trade, strategy and parameter advice, and an output guard rejects any summary that contains it
   and falls back to the rules engine. Strategy changes in the real system go through a separate
@@ -46,19 +49,29 @@ Browser ──► Next.js page (server) ──► getSnapshot()
                 │                        └─ live: optional extension point (not connected)
                 │
                 └─► POST /api/summary ──► rules engine (demo / fallback)
-                                      └─► Claude API, tool_choice = report_health
+                                      └─► Claude API, strict report_health tool (tool_choice = auto)
                                             └─► parseHealthSummary() validates the shape
-                                            └─► containsTradingAdvice() blocks advice
+                                            └─► findTradingAdvice() blocks advice
 ```
 
 Design decisions:
 
 - **One snapshot contract** (`src/lib/types.ts`) keeps the UI independent of where data comes from.
-- **Model output is untrusted**: it is schema-validated and checked for trading advice, and log
-  text is passed as data inside `<snapshot>` tags with a system prompt that says not to follow
-  instructions in it.
-- **Cost and abuse control**: a simple per-IP rate limit on the summary endpoint, a 300-character
-  question limit, and live AI switched off unless explicitly enabled.
+- **Model output is untrusted**: it is schema-validated and checked for trading advice. The
+  question and log text are passed as data inside `<operator_question>` and `<snapshot>` tags,
+  with `<` and `>` escaped so they cannot close a tag, and the system prompt says not to follow
+  instructions in them.
+- **Cost and abuse control**: a per-client rate limit on the summary endpoint (5 a minute), a
+  4 KB request body limit, a 300-character question limit, and live AI switched off unless
+  explicitly enabled. The rate limit is in memory, so it is per server instance; that is enough
+  for a demo, and a dedicated API key with its own spending limit is the real cap on cost.
+- **Security headers**: a Content Security Policy, `X-Frame-Options: DENY`, `nosniff`, a strict
+  referrer policy and a locked-down permissions policy, set in `next.config.mjs`.
+- **Known dependency advisory**: `npm audit` reports PostCSS advisories (an XSS and a source-map
+  file read) through the PostCSS version that Next.js 15 pins. They are acceptable for this demo
+  because PostCSS only runs at build time on this repository's own `globals.css`; no visitor or
+  user input is ever processed as CSS, so neither issue can be reached. The only automatic fix is
+  a major upgrade to Next.js 16, which is planned separately.
 
 ## Built with Claude Code
 

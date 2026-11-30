@@ -20,7 +20,9 @@ export function AgentGrid({ agents, now }: { agents: Agent[]; now: Date }) {
           return (
             <li key={agent.id} className={`agent-card ${stale ? "is-stale" : ""}`}>
               <div className="agent-head">
-                <span className="agent-id" aria-hidden="true">
+                {/* Read as "Agent A", matching how issues and events refer to agents. */}
+                <span className="agent-id">
+                  <span className="sr-only">Agent </span>
                   {agent.id}
                 </span>
                 <div className="agent-title">
@@ -33,6 +35,7 @@ export function AgentGrid({ agents, now }: { agents: Agent[]; now: Date }) {
               {agent.note ? <p className="agent-note">{agent.note}</p> : null}
               <div className={`agent-heartbeat ${stale ? "tone-warn" : ""}`}>
                 Heartbeat {formatRelative(minutesSince(agent.lastHeartbeat, now))}
+                {stale ? <strong className="stale-label"> · Late</strong> : null}
               </div>
             </li>
           );

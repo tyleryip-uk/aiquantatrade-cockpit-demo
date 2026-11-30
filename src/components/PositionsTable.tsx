@@ -9,7 +9,13 @@ export function PositionsTable({ positions, currency }: { positions: Position[];
       {positions.length === 0 ? (
         <p className="muted">No open positions.</p>
       ) : (
-        <div className="table-wrap">
+        <div
+          className="table-wrap"
+          // Focusable so keyboard users can scroll the table sideways on narrow screens.
+          tabIndex={0}
+          role="region"
+          aria-labelledby="positions-heading"
+        >
           <table>
             <thead>
               <tr>

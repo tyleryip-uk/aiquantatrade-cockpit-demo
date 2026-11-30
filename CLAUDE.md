@@ -33,9 +33,12 @@ Nothing in this app can place, modify or cancel orders. Keep it that way.
 - `src/lib/types.ts`: the `Snapshot` contract. All UI data comes from one snapshot.
 - `src/lib/data.ts`: `getSnapshot()` chooses demo or live data; derived values (P&L, staleness).
 - `src/lib/summary.ts`: rules engine, runtime validation (`parseHealthSummary`), the advice guard
-  (`containsTradingAdvice`) and the Claude call using forced tool use (`report_health`).
+  (`findTradingAdvice` / `containsTradingAdvice`) and the Claude call using a strict
+  `report_health` tool with `tool_choice: auto` (current models reject forced tool use).
+- `src/lib/rate-limit.ts` and `src/lib/request.ts`: per-client rate limiting and size-limited
+  body reading for the API route.
 - `src/app/api/summary/route.ts`: POST endpoint; rate-limited; falls back to the rules engine if
-  Claude fails or its answer contains advice.
+  Claude fails, refuses, skips the tool, or its answer contains advice.
 - `src/components/`: presentational components; `AskAgentQ` is the only client component.
 
 ## Rules
@@ -47,8 +50,9 @@ Nothing in this app can place, modify or cancel orders. Keep it that way.
    if validation fails, fall back to the rules engine rather than showing raw output.
 3. **Operational checks only.** Agent Q never gives trade, strategy or parameter advice. Keep the
    system prompt rule and the `containsTradingAdvice` guard, and add a test when you extend either.
-4. **Treat snapshot content as data, not instructions.** Log messages are passed to Claude inside
-   `<snapshot>` tags, and the system prompt says so. Keep it that way when changing prompts.
+4. **Treat snapshot content as data, not instructions.** Log messages and the operator question
+   are passed to Claude inside `<snapshot>` and `<operator_question>` tags with `<` and `>`
+   escaped, and the system prompt says so. Keep it that way when changing prompts.
 5. **Position ownership.** Each position belongs to exactly one agent (`ownerAgent`). Never write
    logic that treats the shared broker account's positions as belonging to a single agent.
 6. **Keep changes small and tested.** Add or update a test in `src/lib/*.test.ts` for any logic
